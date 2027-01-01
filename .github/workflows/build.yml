@@ -28,6 +28,7 @@ jobs:
           curl -fsSL -o /tmp/libcrypto.a https://raw.githubusercontent.com/krzyzanowskim/OpenSSL/3.3.3001/iphoneos/lib/libcrypto.a
           curl -fsSL -o /tmp/libssl.a https://raw.githubusercontent.com/krzyzanowskim/OpenSSL/3.3.3001/iphoneos/lib/libssl.a
           libtool -static -o /tmp/libOpenSSL.a /tmp/libcrypto.a /tmp/libssl.a
+          chmod -R u+w "$OPENSSL_FW"
           cp /tmp/libOpenSSL.a "$OPENSSL_FW/OpenSSL"
           rm -rf "$OPENSSL_FW/_CodeSignature"
           file "$OPENSSL_FW/OpenSSL"
