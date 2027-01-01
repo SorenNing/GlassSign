@@ -14,8 +14,8 @@ jobs:
         uses: actions/cache@v4
         with:
           path: build/SourcePackages
-          key: spm-${{ matrix.os }}-${{ hashFiles('GlassSign.xcodeproj/project.pbxproj') }}
-          restore-keys: spm-${{ matrix.os }}-
+          key: spm-v2-${{ matrix.os }}-${{ hashFiles('GlassSign.xcodeproj/project.pbxproj') }}
+          restore-keys: spm-v2-${{ matrix.os }}-
       - name: Build
         run: |
           xcodebuild -project GlassSign.xcodeproj -scheme GlassSign -resolvePackageDependencies -derivedDataPath build
@@ -28,9 +28,17 @@ jobs:
           curl -fsSL -o /tmp/libcrypto.a https://raw.githubusercontent.com/krzyzanowskim/OpenSSL/3.3.3001/iphoneos/lib/libcrypto.a
           curl -fsSL -o /tmp/libssl.a https://raw.githubusercontent.com/krzyzanowskim/OpenSSL/3.3.3001/iphoneos/lib/libssl.a
           libtool -static -o /tmp/libOpenSSL.a /tmp/libcrypto.a /tmp/libssl.a
-          chmod -R u+w "$OPENSSL_FW"
+          OPENSSL_XCFW=$(dirname "$(dirname "$OPENSSL_FW")")
+          echo "OpenSSL xcframework: $OPENSSL_XCFW"
+          chmod -R u+w "$OPENSSL_XCFW"
           cp /tmp/libOpenSSL.a "$OPENSSL_FW/OpenSSL"
+          # Re-seal both layers: signing only the framework leaves the
+          # xcframework seal invalid and ProcessXCFramework rejects it
+          # ("signature cannot be verified / sealed resource missing").
           codesign --force --sign - "$OPENSSL_FW"
+          codesign --force --sign - "$OPENSSL_XCFW"
+          codesign --verify --strict "$OPENSSL_FW"
+          codesign --verify --strict "$OPENSSL_XCFW"
           file "$OPENSSL_FW/OpenSSL"
           xcodebuild -project GlassSign.xcodeproj -scheme GlassSign -configuration Release -sdk iphoneos ARCHS=arm64e ONLY_ACTIVE_ARCH=NO CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO -derivedDataPath build build
       - name: Package IPA
