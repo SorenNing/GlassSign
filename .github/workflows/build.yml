@@ -10,15 +10,56 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
+      # Exact-match cache only. Run #9 failed compiling a
+      # GlassBackground.swift that is not in this repo, not referenced by
+      # the project, and not in the Zsign/OpenSSL dependency trees --
+      # the restored SourcePackages cache is the prime suspect. The key
+      # is bumped to v3 to abandon every v2 entry, and restore-keys is
+      # gone so a loose prefix match can never resurrect a stale or
+      # mismatched SourcePackages tree again.
       - name: Cache SPM
         uses: actions/cache@v4
         with:
           path: build/SourcePackages
-          key: spm-v2-${{ matrix.os }}-${{ hashFiles('GlassSign.xcodeproj/project.pbxproj') }}
-          restore-keys: spm-v2-${{ matrix.os }}-
+          key: spm-v3-${{ matrix.os }}-${{ hashFiles('GlassSign.xcodeproj/project.pbxproj') }}
+      - name: Verify sources
+        run: |
+          # Fail loudly if anything unexpected is in the checkout or the
+          # restored cache, instead of compiling mystery files.
+          echo "Swift sources in checkout:"
+          find GlassSign -name '*.swift' | sort
+          if [ "$(find GlassSign -name '*.swift' | sort)" != "GlassSign/GSSigner.swift" ]; then
+            echo 'ERROR: unexpected Swift sources in checkout (expected only GlassSign/GSSigner.swift)'
+            exit 1
+          fi
+          STRAY=$(find . -path ./.git -prune -o -name 'GlassBackground.swift' -print)
+          if [ -n "$STRAY" ]; then
+            echo "ERROR: GlassBackground.swift present but not part of this repo:"
+            echo "$STRAY"
+            exit 1
+          fi
+          if grep -q 'GlassBackground' GlassSign.xcodeproj/project.pbxproj; then
+            echo 'ERROR: project.pbxproj references GlassBackground'
+            exit 1
+          fi
+          DIRTY=$(git status --porcelain)
+          if [ -n "$DIRTY" ]; then
+            echo 'ERROR: checkout is not clean:'
+            echo "$DIRTY"
+            exit 1
+          fi
+          echo 'OK: sources verified'
       - name: Build
         run: |
           xcodebuild -project GlassSign.xcodeproj -scheme GlassSign -resolvePackageDependencies -derivedDataPath build
+          # Re-check after resolving: dependencies must not smuggle in the
+          # mystery file either.
+          STRAY=$(find build/SourcePackages -name 'GlassBackground.swift' 2>/dev/null)
+          if [ -n "$STRAY" ]; then
+            echo "ERROR: GlassBackground.swift found in resolved packages:"
+            echo "$STRAY"
+            exit 1
+          fi
           # OpenSSL SPM ships a dynamic framework; embedding it makes the IPA
           # crash on launch when the user's signer does not sign embedded
           # frameworks. Swap the framework binary for the static archives
