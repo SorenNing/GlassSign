@@ -6,9 +6,9 @@
 import Foundation
 import Zsign
 
-@objc final class GSSigner: NSObject {
+@objc public final class GSSigner: NSObject {
     /// 对解包后的 .app 原地签名。completion(success, errorMessage)
-    @objc static func signApp(atPath appPath: String,
+    @objc public static func signApp(atPath appPath: String,
                               provisionPath: String,
                               p12Path: String,
                               p12Password: String,
@@ -36,7 +36,7 @@ import Zsign
     }
 
     /// 把 dylib 复制进 <app>/Frameworks 并给主程序加 LC_LOAD_DYLIB。返回 nil 表示成功。
-    @objc static func injectDylib(_ dylibPath: String, intoAppAtPath appPath: String) -> String? {
+    @objc public static func injectDylib(_ dylibPath: String, intoAppAtPath appPath: String) -> String? {
         let fm = FileManager.default
         let appURL = URL(fileURLWithPath: appPath)
         guard let bundle = Bundle(url: appURL),
