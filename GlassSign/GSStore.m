@@ -58,7 +58,7 @@
     NSMutableDictionary *out = [NSMutableDictionary dictionary];
     NSDate *exp = plist[@"ExpirationDate"];
     if ([exp isKindOfClass:NSDate.class]) {
-        out[@"expires"] = [NSISO8601DateFormatter new stringFromDate:exp] ?: @"";
+        out[@"expires"] = [[NSISO8601DateFormatter new] stringFromDate:exp] ?: @"";
         out[@"expiresDate"] = exp;
     }
     if (plist[@"TeamName"]) out[@"team"] = plist[@"TeamName"];
