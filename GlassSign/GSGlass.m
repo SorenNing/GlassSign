@@ -14,10 +14,14 @@
 }
 + (UIVisualEffect *)glassEffect {
     Class cls = NSClassFromString(@"UIGlassEffect");   // iOS 26 液态玻璃
-    if (cls) {
-        // UIGlassEffectStyleRegular = 0；initWithStyle: 为其指定初始化器
-        id effect = ((id (*)(id, SEL, NSInteger))objc_msgSend)([cls alloc], @selector(initWithStyle:), 0);
-        if (effect) return effect;
+    // UIGlassEffect 只有类工厂 +effectWithStyle:（UIGlassEffectStyleRegular = 0），
+    // 没有 -initWithStyle:；之前那样调在 iOS 26/27 启动第一张玻璃卡就
+    // unrecognized selector 闪退。先查 selector 再调，失败退回毛玻璃，绝不崩。
+    if (cls && [cls respondsToSelector:@selector(effectWithStyle:)]) {
+        @try {
+            id effect = ((id (*)(id, SEL, NSInteger))objc_msgSend)(cls, @selector(effectWithStyle:), 0);
+            if (effect) return effect;
+        } @catch (__unused NSException *e) {}
     }
     return [UIBlurEffect effectWithStyle:UIBlurEffectStyleSystemUltraThinMaterial];
 }
