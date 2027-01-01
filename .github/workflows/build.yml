@@ -50,6 +50,7 @@ jobs:
           if otool -L "$APP/GlassSign" | grep -q 'OpenSSL.framework'; then echo 'ERROR: still dynamically linked to OpenSSL.framework'; exit 1; fi
           ls -la "$APP"
           test -f "$APP/Assets.car" || { echo 'ERROR: Assets.car missing (app icon not compiled)'; exit 1; }
+          /usr/libexec/PlistBuddy -c 'Print :UILaunchScreen' "$APP/Info.plist" || { echo 'ERROR: UILaunchScreen missing (app would letterbox, not full screen)'; exit 1; }
           rm -rf "$APP/Frameworks"
           mkdir -p Payload dist; cp -R "$APP" Payload/; zip -qry dist/GlassSign.ipa Payload
           unzip -l dist/GlassSign.ipa | grep -i 'Frameworks/' && { echo 'ERROR: IPA still contains embedded frameworks'; exit 1; } || echo 'OK: no embedded frameworks in IPA'

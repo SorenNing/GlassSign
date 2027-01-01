@@ -9,6 +9,7 @@
                  (id)[UIColor colorWithRed:0.08 green:0.35 blue:0.45 alpha:1].CGColor];
     g.startPoint = CGPointMake(0, 0); g.endPoint = CGPointMake(1, 1);
     g.frame = view.bounds;
+    g.autoresizingMask = kCALayerWidthSizable | kCALayerHeightSizable;
     g.name = @"GSGradient";
     [view.layer insertSublayer:g atIndex:0];
 }
