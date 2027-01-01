@@ -112,8 +112,7 @@
 }
 - (void)viewDidLayoutSubviews {
     [super viewDidLayoutSubviews];
-    for (CALayer *l in self.view.layer.sublayers)
-        if ([l.name isEqual:@"GSGradient"]) l.frame = self.view.bounds;
+    [GSGlass updateBackgroundInView:self.view];
 }
 - (void)status:(NSString *)text { dispatch_async(dispatch_get_main_queue(), ^{ self.statusLabel.text = text; }); }
 - (void)refreshCertLabel {

@@ -9,9 +9,14 @@
                  (id)[UIColor colorWithRed:0.08 green:0.35 blue:0.45 alpha:1].CGColor];
     g.startPoint = CGPointMake(0, 0); g.endPoint = CGPointMake(1, 1);
     g.frame = view.bounds;
-    g.autoresizingMask = kCALayerWidthSizable | kCALayerHeightSizable;
+    // CALayer 没有 UIView 那套 autoresizingMask 属性（第 10 轮编译报错），
+    // 尺寸变化靠各页 viewDidLayoutSubviews 调 updateBackgroundInView: 跟上。
     g.name = @"GSGradient";
     [view.layer insertSublayer:g atIndex:0];
+}
++ (void)updateBackgroundInView:(UIView *)view {
+    for (CALayer *l in view.layer.sublayers)
+        if ([l.name isEqual:@"GSGradient"]) l.frame = view.bounds;
 }
 + (UIVisualEffect *)glassEffect {
     Class cls = NSClassFromString(@"UIGlassEffect");   // iOS 26 液态玻璃

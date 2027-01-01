@@ -42,6 +42,10 @@ static UITableViewCell *gsCell(UITableView *t, NSString *title, NSString *detail
         [[UIBarButtonItem alloc] initWithBarButtonSystemItem:UIBarButtonSystemItemAdd
             target:self action:@selector(importIPA)];
 }
+- (void)viewDidLayoutSubviews {
+    [super viewDidLayoutSubviews];
+    [GSGlass updateBackgroundInView:self.view];
+}
 - (void)viewWillAppear:(BOOL)animated {
     [super viewWillAppear:animated];
     self.items = GSStore.shared.library;
@@ -142,6 +146,10 @@ static UITableViewCell *gsCell(UITableView *t, NSString *title, NSString *detail
     self.navigationItem.rightBarButtonItem =
         [[UIBarButtonItem alloc] initWithBarButtonSystemItem:UIBarButtonSystemItemAdd
             target:self action:@selector(addCert)];
+}
+- (void)viewDidLayoutSubviews {
+    [super viewDidLayoutSubviews];
+    [GSGlass updateBackgroundInView:self.view];
 }
 - (void)viewWillAppear:(BOOL)animated {
     [super viewWillAppear:animated];
@@ -245,6 +253,10 @@ static UITableViewCell *gsCell(UITableView *t, NSString *title, NSString *detail
     [super viewDidLoad];
     self.title = @"已签记录";
     self.table = gsTable(self, self.view);
+}
+- (void)viewDidLayoutSubviews {
+    [super viewDidLayoutSubviews];
+    [GSGlass updateBackgroundInView:self.view];
 }
 - (void)viewWillAppear:(BOOL)animated {
     [super viewWillAppear:animated];
