@@ -30,7 +30,7 @@ jobs:
           libtool -static -o /tmp/libOpenSSL.a /tmp/libcrypto.a /tmp/libssl.a
           chmod -R u+w "$OPENSSL_FW"
           cp /tmp/libOpenSSL.a "$OPENSSL_FW/OpenSSL"
-          rm -rf "$OPENSSL_FW/_CodeSignature"
+          codesign --force --sign - "$OPENSSL_FW"
           file "$OPENSSL_FW/OpenSSL"
           xcodebuild -project GlassSign.xcodeproj -scheme GlassSign -configuration Release -sdk iphoneos ARCHS=arm64e ONLY_ACTIVE_ARCH=NO CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO -derivedDataPath build build
       - name: Package IPA
